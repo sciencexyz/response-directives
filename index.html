@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반응지시어 실습 · 논술형 평가문항 연수</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F6F1; --card:#FFFFFF; --ink:#1E2A31; --ink-soft:#5C6A70;
+    --line:#E2DDD2; --line-soft:#EDE9E0;
+    --blue:#2B5C7E; --blue-soft:#EAF1F5; --mark:#D9791A; --mark-soft:#FBEEDF;
+    --good:#2E7D5B; --good-soft:#E6F1EB; --red:#B04A32;
+    --shadow:0 1px 2px rgba(30,42,49,.05),0 8px 24px rgba(30,42,49,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Pretendard",system-ui,sans-serif;background:var(--paper);color:var(--ink);
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:60px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+
+  header{padding:38px 0 0;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FBFAF6 0%,var(--paper) 100%)}
+  .eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--mark);font-weight:700;margin-bottom:10px}
+  h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:2.05rem;line-height:1.25;
+    letter-spacing:-.01em;margin-bottom:12px}
+  h1 .u{background:linear-gradient(transparent 62%,var(--mark-soft) 62%);padding:0 2px}
+  .lede{color:var(--ink-soft);font-size:1.02rem;max-width:660px;margin-bottom:14px}
+  .byline{font-family:"Gowun Batang",serif;font-size:.9rem;font-weight:700;color:var(--mark);
+    margin-bottom:26px}
+  .byline::before{content:"✎ ";font-weight:400}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tab{appearance:none;border:none;background:none;cursor:pointer;font-family:inherit;
+    font-size:.96rem;font-weight:600;color:var(--ink-soft);padding:12px 18px;border-radius:10px 10px 0 0;
+    position:relative;transition:color .15s,background .15s}
+  .tab .n{font-family:"Gowun Batang",serif;font-size:.8rem;color:var(--mark);margin-right:7px;font-weight:700}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--ink);background:var(--paper);box-shadow:inset 0 -3px 0 var(--blue)}
+  .tab[aria-selected="true"] .n{color:var(--blue)}
+
+  main{padding-top:34px}
+  .panel{display:none;animation:fade .35s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .panel-head{margin-bottom:22px}
+  .panel-head h2{font-family:"Gowun Batang",serif;font-size:1.5rem;font-weight:700;margin-bottom:8px}
+  .panel-head p{color:var(--ink-soft);max-width:680px}
+  .panel-head p b{color:var(--ink)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+  .search{flex:1;min-width:220px;position:relative}
+  .search input{width:100%;font-family:inherit;font-size:.95rem;color:var(--ink);
+    padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:11px;background:var(--card);
+    outline:none;transition:border-color .15s,box-shadow .15s}
+  .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{appearance:none;border:1px solid var(--line);background:var(--card);cursor:pointer;
+    font-family:inherit;font-size:.86rem;font-weight:600;color:var(--ink-soft);padding:8px 14px;
+    border-radius:999px;transition:all .15s}
+  .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* dictionary */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 17px;
+    cursor:pointer;transition:border-color .15s,transform .1s;box-shadow:var(--shadow)}
+  .dcard:hover{border-color:var(--blue);transform:translateY(-1px)}
+  .dcard.open{border-color:var(--blue)}
+  .dcard-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .dword{font-family:"Gowun Batang",serif;font-size:1.16rem;font-weight:700}
+  .badge{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .badge.official{background:var(--blue-soft);color:var(--blue)}
+  .dbody{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .dcard.open .dbody{max-height:360px}
+  .dbody-inner{padding-top:12px;margin-top:12px;border-top:1px dashed var(--line)}
+  .drow{margin-bottom:9px}.drow:last-child{margin-bottom:0}
+  .dlabel{font-size:.72rem;font-weight:700;color:var(--blue);display:block;margin-bottom:2px}
+  .dmean,.dfeat{font-size:.9rem}.dmean{color:var(--ink)}
+  .dfeat .hl{color:var(--mark);font-weight:600}
+
+  .callout{background:var(--mark-soft);border:1px solid #F0D8B8;border-radius:14px;padding:18px 20px;margin:22px 0 6px}
+  .callout h3{font-size:1rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .callout h3::before{content:"✎";color:var(--mark);font-size:1.15rem}
+  .callout p{font-size:.92rem;color:#7a5a2a}
+  .callout .kw{background:#fff;border:1px solid #EBC998;color:var(--mark);font-weight:700;font-size:.82rem;
+    padding:2px 8px;border-radius:6px;margin:0 2px;display:inline-block}
+  .callout b{color:#6b4a1e}
+
+  /* remodel (tab 2) */
+  .context-box{background:var(--blue-soft);border:1px solid #CDDDE6;border-radius:14px;padding:14px 18px;
+    margin-bottom:20px;font-size:.9rem;color:#2b4b5c}
+  .context-box b{color:var(--blue)}
+  .progress{display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:.88rem;color:var(--ink-soft);font-weight:600}
+  .pbar{flex:1;height:8px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+  .pfill{height:100%;width:0;background:var(--good);border-radius:999px;transition:width .4s ease}
+
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:16px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .qgrid{display:grid;grid-template-columns:1fr 300px;gap:0}
+  .qtext{padding:20px 22px;border-right:1px solid var(--line-soft)}
+  .qpick{padding:20px 22px;background:#FCFBF7}
+  .qtag{font-family:"Gowun Batang",serif;font-weight:700;color:var(--blue);font-size:.92rem;margin-bottom:9px}
+  .qtag .pts{color:var(--mark);margin-left:6px;font-size:.82rem;font-weight:700}
+  .qstem{font-size:1rem;line-height:1.68}
+  .qstem .slot{display:inline-block;min-width:64px;border-bottom:2px dotted var(--mark);
+    text-align:center;color:var(--mark);font-weight:700;font-family:"Gowun Batang",serif;margin:0 2px}
+  .qcond{font-size:.85rem;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--line);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin:12px 0 2px}
+  .qcond .ct{font-weight:700;color:var(--ink);display:block;margin-bottom:3px;font-size:.78rem}
+  .qpick .pl{font-size:.78rem;font-weight:700;color:var(--ink-soft);margin-bottom:8px}
+  .orig{font-size:.86rem;color:var(--ink-soft);margin-bottom:12px}
+  .orig .ow{font-family:"Gowun Batang",serif;font-weight:700;font-size:1rem;color:var(--ink);position:relative;transition:color .3s}
+  .qcard.done .orig .ow{color:var(--red)}
+  .qcard.done .orig .ow::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;
+    background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+  .qcard.done .orig .ow.strike::after{transform:scaleX(1)}
+  select.pick{width:100%;font-family:inherit;font-size:.95rem;color:var(--ink);font-weight:600;
+    padding:10px 34px 10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+    cursor:pointer;outline:none;appearance:none;margin-bottom:10px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235C6A70' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center}
+  select.pick:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:.9rem;
+    padding:10px 18px;border-radius:10px;transition:all .15s;width:100%}
+  .btn-check{background:var(--blue);color:#fff}
+  .btn-check:hover{background:#22485f}
+  .btn-check:disabled{opacity:.4;cursor:not-allowed}
+  .reveal{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .qcard.done .reveal{max-height:520px;margin-top:14px}
+  .reveal-in{border-top:1px dashed var(--line);padding-top:12px}
+  .verdict{font-weight:700;font-size:.9rem;margin-bottom:8px}
+  .verdict.hit{color:var(--good)}.verdict.think{color:var(--mark)}
+  .rec{font-size:.9rem;margin-bottom:6px}
+  .rec .rw{font-family:"Gowun Batang",serif;font-weight:700;color:var(--good);background:var(--good-soft);
+    padding:2px 10px;border-radius:7px;font-size:.98rem}
+  .why{font-size:.86rem;color:var(--ink-soft);line-height:1.6}.why b{color:var(--ink)}
+  .alt{font-size:.82rem;color:var(--ink-soft);margin-top:8px;background:var(--paper);padding:9px 12px;border-radius:8px}
+  .alt b{color:var(--blue)}
+
+  /* casebook (tab 3) */
+  .mode-switch{display:inline-flex;background:var(--line-soft);border-radius:11px;padding:4px;gap:4px}
+  .mode-switch button{appearance:none;border:none;background:none;cursor:pointer;font-family:inherit;
+    font-size:.86rem;font-weight:700;color:var(--ink-soft);padding:7px 15px;border-radius:8px;transition:all .15s}
+  .mode-switch button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .scoreline{font-size:.86rem;color:var(--ink-soft);font-weight:600;margin:2px 0 16px;min-height:1.2em}
+  .scoreline b{color:var(--good);font-family:"Gowun Batang",serif;font-size:1.05rem}
+  .ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+    margin-bottom:12px;box-shadow:var(--shadow)}
+  .chead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .clevel{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .clevel.ms{background:var(--blue-soft);color:var(--blue)}
+  .clevel.hs{background:#F0EAF5;color:#7B4B9E}
+  .ctitle{font-family:"Gowun Batang",serif;font-weight:700;font-size:1.02rem}
+  .cstem{font-size:.95rem;line-height:1.72;color:var(--ink)}
+  .cstem .qn{font-family:"Gowun Batang",serif;font-weight:700;color:var(--blue);margin-right:3px}
+  .dtok{color:var(--good);font-weight:700;background:var(--good-soft);padding:1px 6px;border-radius:6px;
+    font-family:"Gowun Batang",serif}
+  .ptok{color:var(--ink-soft);border-bottom:1px dotted var(--line);font-weight:600}
+  select.itok{font-family:"Pretendard",sans-serif;font-size:.85rem;font-weight:700;color:var(--mark);
+    padding:2px 20px 2px 8px;border:1px solid #EBC998;border-radius:7px;background:var(--mark-soft);
+    cursor:pointer;outline:none;appearance:none;margin:0 2px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23D9791A' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 6px center}
+  select.itok.ok{color:var(--good);border-color:#A9D3BE;background:var(--good-soft);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%232E7D5B' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+  select.itok.no{color:var(--red);border-color:#E0B3A6;background:#F8E9E4}
+  .clabel{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:.82rem;color:var(--ink-soft)}
+  .clabel b{color:var(--blue)}
+  .clabel .field{color:var(--mark);font-weight:700}
+  .cbtn{appearance:none;border:1px solid var(--blue);background:var(--card);color:var(--blue);cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:.82rem;padding:7px 14px;border-radius:9px;margin-top:12px}
+  .cbtn:hover{background:var(--blue-soft)}
+
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:.82rem;color:var(--ink-soft);text-align:center}
+
+  @media (max-width:680px){
+    h1{font-size:1.7rem}.wrap{padding:0 15px}.tab{padding:10px 13px;font-size:.9rem}
+    .qgrid{grid-template-columns:1fr}.qtext{border-right:none;border-bottom:1px solid var(--line-soft)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">경기 논술형 평가문항 연수 · 실습 도구</div>
+    <h1>발문의 동사를 바꾸면<br><span class="u">평가하려는 사고</span>가 보인다</h1>
+    <p class="lede">반응지시어는 학생에게 "무엇을, 어떻게 사고하라"는 신호입니다. 17개 지시어를 훑고, 광합성 문항의 실제 발문을 더 정확한 지시어로 다시 써 보고, 사례집 20문항의 발문에 어떤 지시어가 쓰였는지 확인해 보세요.</p>
+    <div class="byline">made by 장경임</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="dict"><span class="n">01</span>반응지시어 사전</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="remodel"><span class="n">02</span>문항 리모델링</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="case"><span class="n">03</span>사례집 둘러보기</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1 -->
+  <section class="panel active" id="dict" role="tabpanel">
+    <div class="panel-head">
+      <h2>반응지시어 사전</h2>
+      <p>경기도교육청이 정리한 17개 반응지시어입니다. 카드를 눌러 의미와 특징을 펼쳐 보세요.</p>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="dictSearch" placeholder="지시어·의미·특징으로 검색 (예: 차이점, 근거, 과정)">
+      </div>
+    </div>
+    <div class="grid" id="dictGrid"></div>
+    <div class="callout">
+      <h3>공식 17종엔 없지만, 실제 문항이 쓰는 표현</h3>
+      <p>사례집 발문을 보면 위 17종 밖의 동사도 자주 등장합니다 —
+      <span class="kw">제안</span><span class="kw">고안</span><span class="kw">탐색·찾기</span><span class="kw">해결</span><span class="kw">파악</span><span class="kw">판단</span><span class="kw">서술</span>.
+      "그럼 <b>제안하기</b>는 17종 중 무엇에 가장 가까운가?"(→ 적용·제시) 같은 질문이 좋은 토론거리입니다. 반응지시어는 암기 목록이 아니라 <b>사고 유형</b>이라는 걸 짚어 주세요.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="remodel" role="tabpanel">
+    <div class="panel-head">
+      <h2>문항 리모델링 — 광합성 문항</h2>
+      <p>왼쪽은 사례집의 <b>실제 발문 전문</b>입니다. 각 발문이 진짜 요구하는 사고를 따져, 오른쪽에서 더 정확한 지시어를 골라 보세요. "설명하시오"가 여러 번 반복된다는 점에 주목합니다.</p>
+    </div>
+    <div class="context-box"><b>2번 지문</b> · "식물공장이란 외부 환경(기후·계절)의 영향 없이 식물을 계획적으로 최대 생산하는 공장을 의미합니다. …7종의 유럽 품종 채소를 재배하며, 한 달 최대 1.1톤(하루 약 51kg)의 채소를 생산한다고 합니다." <span style="color:#5c6a70">(2-1·2-2가 이 지문을 근거로 합니다. 1-1은 광합성 과정 그림 ①~⑥ 참조.)</span></div>
+    <div class="progress"><span id="progText">0 / 5 확인함</span><div class="pbar"><div class="pfill" id="progFill"></div></div></div>
+    <div id="remodelList"></div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="case" role="tabpanel">
+    <div class="panel-head" style="display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div style="flex:1;min-width:240px">
+        <h2>사례집 둘러보기</h2>
+        <p>2025 경기 논술형 평가 도구(2차) 과학과 20문항의 <b>실제 발문</b>입니다. 발문에 쓰인 반응지시어(초록색)가 요구하는 사고와 맞는지 살펴보세요.</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="모드 전환">
+        <button id="modeBrowse" aria-pressed="true">강조 보기</button>
+        <button id="modeQuiz" aria-pressed="false">가리고 풀기</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="chips">
+        <button class="fchip" data-filter="all" aria-pressed="true">전체</button>
+        <button class="fchip" data-filter="ms" aria-pressed="false">중학교</button>
+        <button class="fchip" data-filter="hs" aria-pressed="false">고등학교</button>
+      </div>
+    </div>
+    <div class="scoreline" id="scoreLine"></div>
+    <div id="caseList"></div>
+  </section>
+
+  <footer>
+    출처 · 경기도교육청 「2025 경기 논술형 평가 도구(2차)」 과학과 사례집 · 「2023 중등 논술형 평가 핵심교원 실천 사례집」(광합성 문항) · 논술형 평가 반응지시어표<br>
+    개인 실습용 도구 · 배점은 발문·지시어에 집중하기 위해 생략했습니다. 정답은 하나로 정해지지 않으며, 추천 지시어는 토론의 출발점입니다.
+  </footer>
+</main>
+
+<script>
+/* ---------- DATA: dictionary ---------- */
+const OFFICIAL = [
+  {w:"요약하시오",m:"글에 나타난 중심 생각을 체계적으로 정리한다.",f:"핵심 정보나 중심 내용을 이해하여 정리하기",hl:["핵심 정보","중심 내용"]},
+  {w:"분류하시오",m:"유사한 특성을 갖는 대상을 유형화한다. 하위 개념을 상위 개념으로 묶어 간다.",f:"기준에 따라 대상이나 개념을 묶어 구조화하기",hl:["묶어","구조화"]},
+  {w:"구분하시오",m:"사람·사물·주제·개념 등을 유형에 따라 집단으로 나눈다. 상위 개념을 하위 개념으로 나눈다.",f:"항목이나 요소 간의 차이를 분명히 인식하고 나누어 설명하기",hl:["차이","나누어"]},
+  {w:"비교하시오",m:"두 개 이상의 대상에서 공통점(혹은 유사점)과 차이점을 드러내서 진술한다.",f:"두 대상의 공통점과 차이점 중심으로 분석하기",hl:["공통점","차이점"]},
+  {w:"대조하시오",m:"비교 대상의 차이점을 강조하여 진술한다.",f:"두 대상의 차이점을 중심으로 대비하여 설명하기",hl:["차이점","대비"]},
+  {w:"제시하시오",m:"주어진 주장이나 결과에 대한 자신의 판단을 제시한다. (의견을 제시)",f:"자신의 입장을 밝히고, 그에 따른 판단(이유와 근거)을 표현하기",hl:["입장","이유와 근거"]},
+  {w:"묘사하시오",m:"무엇에 대해 말하는지 알 수 있도록 핵심 특징을 서술한다.",f:"핵심 특징을 구체적인 감각적 요소를 살려 상세하게 표현하기",hl:["감각적 요소","상세하게"]},
+  {w:"설명하시오",m:"구체적인 사례를 들어 용어를 정의한다.",f:"개념이나 상황을 구체적인 사례와 함께 정의·비교·인과 등으로 제시하기",hl:["사례","정의·비교·인과"]},
+  {w:"분석하시오",m:"진술된 문장을 구성 요소로 분류하여 각각의 의미와 관계를 말한다.",f:"텍스트에서 구성 요소를 찾아 그 관계 파악하기",hl:["구성 요소","관계"]},
+  {w:"예측하시오",m:"미리 해당 내용을 짐작한다.",f:"특정 단서를 활용하여 일어나지 않은 상황에 대한 결과 짐작",hl:["일어나지 않은","결과"]},
+  {w:"추론하시오",m:"확인된 정보로부터 논리적 결론을 도출한다. 어떤 판단을 근거로 다른 판단을 이끌어낸다.",f:"주어진 정보에 대한 원인과 결과의 논리 중심으로 도출",hl:["원인과 결과","논리"]},
+  {w:"평가하시오",m:"발상이나 의견의 상대적 중요성을 평가하고 판단한다.",f:"판단의 기준을 설정하고, 근거를 들어 표현하기",hl:["기준","근거"]},
+  {w:"적용하시오",m:"주어진 문제 상황에 지식·이해(원리·이론·법칙 등)를 사용한다.",f:"상황 분석하여 해결에 적합한 원리 등 활용하고, 해결책 제시",hl:["원리","해결책"]},
+  {w:"비평하시오",m:"대상이 되는 작품이나 주장에 비판적인 견해를 제시한다.",f:"명확한 기준(가치·타당성·논리성 등)에 따라 객관적 이유 제시",hl:["기준","객관적 이유"]},
+  {w:"논증하시오",m:"주장에 대해 이유와 근거를 들어 설명한다.",f:"주장에 대해 이유와 근거를 들어 설득력 있게 증명하기",hl:["이유와 근거","증명"]},
+  {w:"서술하시오",m:"주어진 상황에 대해 상세하게 글이나 그림으로 설명한다.",f:"사건·상황을 상세하게 시간 순서나 논리 흐름에 따라 구성하기",hl:["시간 순서","논리 흐름"]},
+  {w:"해석하시오",m:"지식을 이용하여 주어진 정보의 흐름을 파악하고 결론을 내린다.",f:"정보 구조 파악하여 요소와 연결 관계 찾아 관련 개념·이론 활용해 결론 도출",hl:["연결 관계","결론 도출"]}
+];
+const FIELD = ["제안하기","고안하기","탐색하기","찾기","해결하기","파악하기","판단하기"];
+const POOL = OFFICIAL.map(o=>o.w.replace("하시오","하기")).concat(FIELD);
+
+/* ---------- DATA: tab 2 (real photosynthesis stems) ---------- */
+const REMODEL = [
+  {tag:"1-1",pts:"3점",
+   stem:"식물에서 광합성이 일어나는 과정을 〈조건〉에 맞게 ____.",
+   cond:"①~⑥에 들어갈 단어를 모두 사용할 것 · ①~⑥의 관계를 완성된 문장으로 설명할 것 · 광합성에 필요한 물질들이 식물로 흡수되는 장소를 나타낼 것 · 광합성 결과 만들어지는 물질들이 식물에서 방출되는 장소를 나타낼 것",
+   orig:"설명하시오",rec:"서술하기",accept:["서술하기"],
+   why:"용어의 정의가 아니라 <b>과정</b>을 흡수→광합성→방출의 <b>흐름·순서</b>와 장소에 따라 구성해야 합니다. '사건·상황을 시간 순서·논리 흐름에 따라 구성'하는 <b>서술하기</b>가 더 정확합니다.",
+   alt:"‘설명하기’도 넓게는 가능하나 조건이 순서·장소·관계를 요구하므로 서술이 더 조준됩니다. 구성 요소의 관계로 보면 ‘분석하기’ 논의도 가능."},
+  {tag:"1-2",pts:"3점",
+   stem:"식물에서 일어나는 광합성의 목적을 〈조건〉에 맞게 ____.",
+   cond:"광합성 결과 생성되는 물질과 연관지을 것 · 동물과의 차이점을 분석할 것",
+   orig:"설명하시오",rec:"대조하기",accept:["대조하기","비교하기"],
+   why:"조건이 <b>동물과의 차이점</b>을 콕 집습니다. '두 대상의 차이점을 중심으로 대비'하는 <b>대조하기</b>가 핵심 사고를 정확히 가리킵니다.",
+   alt:"공통점까지 함께 다룬다면 <b>비교하기</b>도 정답. 차이점만 요구하는지, 공통점도 필요한지에 따라 갈립니다."},
+  {tag:"2-1",pts:"4점",
+   stem:"식물공장을 운영하기 위해서 고려해야 하는 광합성에 영향을 미치는 환경 요인 3가지를 ____.",
+   cond:"(별도 조건 없음)",
+   orig:"설명하시오",rec:"설명하기",accept:["설명하기","구분하기"],
+   why:"요인 3가지를 사례와 함께 밝히는 <b>기본 지식 확인</b> 성격입니다. 이 발문은 굳이 바꾸지 않아도 <b>설명하기</b>가 적절합니다.",
+   alt:"‘일부러 안 바꿔도 되는 문항’입니다. 모든 발문을 바꿔야 하는 것은 아닙니다. 요인을 유형별로 나눈다면 ‘구분하기’도 가능."},
+  {tag:"2-2",pts:"4점",
+   stem:"2-1에서 제시한 환경 요인과 관련하여 필요한 설비를 제안하고 광합성량과 환경 요인의 관계를 고려하여 유의할 사항을 ____.",
+   cond:"환경 요인 ↔ 설비 ↔ 유의사항을 광합성 원리로 연결할 것",
+   orig:"제안하시오",rec:"적용하기",accept:["적용하기"],
+   why:"식물공장이라는 <b>문제 상황에 광합성 원리를 사용</b>해 설비·유의사항이라는 <b>해결책을 제시</b>합니다. '상황에 원리를 활용해 해결책 제시'하는 <b>적용하기</b>의 정의와 그대로 겹칩니다.",
+   alt:"원 발문의 ‘제안하시오’는 공식 17종에 없는 표현(→ 적용·제시로 환원). 현장 표현과 공식 목록의 간극을 보여 주는 사례입니다."},
+  {tag:"3",pts:"6점",
+   stem:"‘환경문제와 관련하여 식물공장을 늘려야 한다’는 의견에 대한 자신의 입장을 〈조건〉에 맞게 ____.",
+   cond:"찬성 혹은 반대의 입장을 선택할 것 · 선택한 입장을 뒷받침할 광합성과 관련된 과학적 이유를 2가지 제시할 것",
+   orig:"제시하시오",rec:"제시하기",accept:["제시하기","논증하기"],
+   why:"자신의 <b>입장을 밝히고 판단(이유·근거)을 표현</b>하는 전형적 <b>제시하기</b>입니다. 원 발문이 이미 적절합니다.",
+   alt:"찬반 입장을 과학적 이유 2가지로 뒷받침하라는 점에서 ‘이유·근거로 설득력 있게 증명’하는 <b>논증하기</b>로 더 좁힐 수도 있습니다 — 좋은 비교 지점."}
+];
+
+/* ---------- DATA: tab 3 (real stems, directive tokens marked) ----------
+   stem = array of segments. string = plain text.
+   {v:"설명하기", full:"설명하시오"} = interactive directive token.
+   {p:"그리시오"} = plain highlighted non-interactive verb (procedural). */
+const D=(v,full)=>({v,full});         // interactive directive
+const CASE = [
+ {lv:"hs",title:"환경 변화가 생태계 평형에 미치는 영향", toc:"추론하기", stem:[
+   [ "[표 1]의 자료를 바탕으로 H 개체군이 먹이를 가장 많이 필요로 하는 시기를 ", D("서술하기","서술하고"), ", [표 2]와 같은 변화가 H 개체군의 크기 변화에 어떤 영향을 줄 것인지 ", D("추론하기","추론하시오"),"." ]
+ ]},
+ {lv:"hs",title:"빅데이터 기술의 장점과 문제점", toc:"추론하기", stem:[
+   [ "(가)와 (나)를 근거로 하여 감염병 추적에 사용되는 빅데이터 활용 기술의 장점과 이 과정에서 나타날 수 있는 문제점을 각각 1가지 이상 ", D("추론하기","추론하시오"),"." ]
+ ]},
+ {lv:"hs",title:"지구시스템 균형 붕괴", toc:"분석하기", stem:[
+   [ "(가), (다)를 바탕으로 해수면이 상승하는 원리를 지구시스템의 권역 간 물질 순환과 에너지 흐름의 관점에서 ", D("설명하기","설명하시오"),"." ],
+   [ "이산화 탄소의 농도가 그래프와 같은 추세로 계속 변한다면 미래의 해수면이 어떻게 변할지 근거를 들어 ", D("예측하기","예측하고"), ", 해수면 변화에 대비할 방법 한 가지를 구체적으로 ", D("제안하기","제안하시오"),"." ]
+ ]},
+ {lv:"hs",title:"지구온난화 대처 방안", toc:"분석하기", stem:[
+   [ "단순 매립과 바이오 가스화의 차이점을 ", D("찾기","찾고"), ", 각 방식이 지구 기온 변화에 미치는 영향을 제시된 자료를 활용하여 ", D("비교하기","비교하시오"),"." ]
+ ]},
+ {lv:"hs",title:"물질의 화학 결합", toc:"구분하기", stem:[
+   [ "두 화합물을 실험을 통해 구분하고자 할 때, 실험 방법을 ", D("제안하기","제안하고"), " 그 결과를 통해 화학 결합의 종류를 어떻게 구분할 수 있는지 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"hs",title:"실생활 속 중화 반응", toc:"해석하기", stem:[
+   [ "HCl이 통조림 속 과육에 남아 있을 때 나타날 수 있는 문제점을 1가지만 ", D("서술하기","서술하시오"),"." ],
+   [ "과육에 남은 HCl을 제거·확인하는 실험 방법을 ", D("제안하기","제안하고"), " 그 결과로 HCl이 완전히 제거되었는지 어떻게 판단할 수 있는지 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"hs",title:"AI 로봇의 유용성과 한계", toc:"파악하기", stem:[
+   [ "(나)에서 제시한 인공지능 로봇의 발전이 미래 사회에 미치는 영향을 (가)의 ㉠과 ㉡ 측면에서 각각 2가지를 ", D("서술하기","서술하시오"),"." ]
+ ]},
+ {lv:"hs",title:"충돌 피해를 줄이는 안전장치", toc:"고안하기", stem:[
+   [ "A와 B의 충격량을 ", D("비교하기","비교하고"), ", 안전모에 적용된 과학적 원리를 충격량·시간·힘을 모두 고려하여 ", D("설명하기","설명하시오"),"." ],
+   [ "충돌 피해를 줄이는 안전장치를 1가지 ", D("제시하기","제시하고"), ", 피해를 줄이는 원리를 충격량·시간·힘을 고려하여 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"hs",title:"생활 주변의 산화 환원 반응", toc:"분석하기", stem:[
+   [ "메테인과 산소의 반응에서 산화되는 물질을 ", D("서술하기","서술하고"), ", 그 이유를 산소의 이동과 관련지어 논리적으로 ", D("설명하기","설명하시오"),"." ],
+   [ "주변의 산화 환원 반응 사례 두 가지를 ", D("서술하기","서술하고"), ", 각 반응이 산소·전자의 이동과 어떻게 관련되는지 이유를 들어 논리적으로 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"hs",title:"열에너지가 출입하는 사례", toc:"탐색하기", stem:[
+   [ "사례 (가)와 (나)를 물리 변화와 화학 변화로 ", D("구분하기","구분하고"), ", 두 사례의 에너지 출입을 각각 ", D("설명하기","설명하시오"),"." ],
+   [ "주변의 물리·화학 변화에서 에너지가 출입하는 사례를 각각 ", D("서술하기","서술하고"), ", 출입 과정과 활용 방식을 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"가상의 생물", toc:"분류하기", stem:[
+   [ "기사를 참고하여 생물 A를 어느 계로 분류하는 것이 타당한지 ", D("제안하기","제안하고"), ", 그 근거를 생물의 5계 특징과 관련지어 3가지 이상 ", D("제시하기","제시하시오"),"." ]
+ ]},
+ {lv:"ms",title:"열의 전달로 추위 쫓기", toc:"제안하기", stem:[
+   [ "물건·장치를 활용해 학생이 따뜻해질 방법을 전도·대류·복사 원리를 각각 적용해 세 가지로 ", D("서술하기","서술하시오"), ". 또한 각 방법이 타당한 이유를 열 전달 과정으로 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"비열을 활용한 조리도구", toc:"평가하기", stem:[
+   [ "그래프를 분석하여 철판과 돌판의 비열을 ", D("비교하기","비교한 뒤"), ", 두 판의 장·단점을 ", D("설명하기","설명하시오"), ". 또한 불판으로 더 적합한 판을 선택하고 그 이유를 논리적으로 ", D("서술하기","서술하시오"),"." ]
+ ]},
+ {lv:"ms",title:"생활 속 열팽창 원리", toc:"찾기", stem:[
+   [ "교량 이음 부분에 틈이 필요한 이유를 입자 운동·열팽창 원리로 안전성 측면에서 ", D("설명하기","설명하시오"),"." ],
+   [ "생활 속 열팽창 원리가 적용된 사례를 ", D("제시하기","제시하고"), ", 그 유용성을 열팽창 원리와 관련지어 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"폭염을 상태 변화로 해결", toc:"해결하기", stem:[
+   [ "ICE 팩 조끼의 상태 변화 과정·종류를 쓰고 이때의 열에너지 출입을 ", D("설명하기","설명하시오"),"." ],
+   [ "상태 변화 원리를 활용한 새로운 제품을 ", D("제안하기","제안하고"), ", 어떤 상황에서 추천하고 싶은지 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"수중 드론의 힘과 운동", toc:"분석하기", stem:[
+   [ "수중 드론에 작용하는 중력·부력을 구한 뒤 저울 제거 시 뜰지 가라앉을지 ", D("예측하기","예측하고"), " 그 이유를 ", D("설명하기","설명하시오"),"." ],
+   [ "중력·부력을 변화시켜 ㉠이 가능하도록 만드는 아이디어를 ", D("제안하기","제안하고"), ", 그 원리를 힘의 작용으로 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"기체의 성질을 실생활에", toc:"적용하기", stem:[
+   [ "기체 온도를 높였을 때 실린더 부피 변화 과정을 자료로 ", D("설명하기","설명하고"), ", 부피 변화 결과와 입자 모형을 그리시오." ],
+   [ "추의 개수만 바꿔 부피를 늘리고 줄이는 방법을 ", D("제안하기","제안하시오"), ". 또한 각 방법으로 설명할 생활 사례를 ", D("제시하기","제시하고"), " 입자 모형으로 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"우주전파재난 안전 요령", toc:"제안하기", stem:[
+   [ "우주전파재난 ‘주의’ 발령 시 태양 표면·대기에 나타나는 변화 3가지를 ", D("설명하기","설명하시오"),"." ],
+   [ "태양 활동 변화가 내 삶에 미치는 영향을 인과관계 중심으로 ", D("설명하기","설명하고"), ", 불편 해소·안전을 위한 방안을 ", D("제안하기","제안하시오"),"." ]
+ ]},
+ {lv:"ms",title:"전쟁 속 달의 위상", toc:"분석하기", stem:[
+   [ "1917년 12월 1일의 달의 위상을 쓰고 그 위치를 그림에 표시하시오." ],
+   [ "기습 작전 성공 가능성이 가장 높은 달의 위치를 그림에 표시하고, 그렇게 판단한 이유를 ", D("설명하기","설명하시오"),"." ]
+ ]},
+ {lv:"ms",title:"역사 속 달의 위상", toc:"분석하기", stem:[
+   [ "(나)에서 달의 위상을 식별하고 그렇게 판단한 근거를 ", D("서술하기","서술하시오"),"." ],
+   [ "도출한 결과를 바탕으로 증인의 증언을 과학적으로 ", D("분석하기","분석하여"), " 피고인의 무죄를 입증하는 글을 작성하시오." ]
+ ]}
+];
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));
+    tab.setAttribute('aria-selected','true');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(tab.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ---------- TAB 1 ---------- */
+const dictGrid=document.getElementById('dictGrid');
+function hlText(t,ws){let o=t;ws.forEach(w=>o=o.replace(w,`<span class="hl">${w}</span>`));return o;}
+function renderDict(f=""){
+  dictGrid.innerHTML="";const q=f.trim();
+  OFFICIAL.forEach(o=>{
+    if(q && !(o.w+o.m+o.f).includes(q))return;
+    const el=document.createElement('div');el.className="dcard";
+    el.innerHTML=`<div class="dcard-top"><span class="dword">${o.w}</span><span class="badge official">공식 17종</span></div>
+      <div class="dbody"><div class="dbody-inner">
+        <div class="drow"><span class="dlabel">의미</span><span class="dmean">${o.m}</span></div>
+        <div class="drow"><span class="dlabel">특징</span><span class="dfeat">${hlText(o.f,o.hl)}</span></div>
+      </div></div>`;
+    el.addEventListener('click',()=>el.classList.toggle('open'));
+    dictGrid.appendChild(el);
+  });
+  if(!dictGrid.children.length)dictGrid.innerHTML=`<p style="color:var(--ink-soft);grid-column:1/-1;padding:20px 0">‘${q}’에 해당하는 지시어가 없어요.</p>`;
+}
+renderDict();
+document.getElementById('dictSearch').addEventListener('input',e=>renderDict(e.target.value));
+
+/* ---------- TAB 2 ---------- */
+const remodelList=document.getElementById('remodelList');
+let doneCount=0;
+REMODEL.forEach(item=>{
+  const opts=POOL.map(p=>`<option value="${p}">${p}</option>`).join("");
+  const stemHtml=item.stem.replace("____",`<span class="slot">·····</span>`);
+  const condHtml=item.cond==="(별도 조건 없음)"?"":`<div class="qcond"><span class="ct">조건</span>${item.cond}</div>`;
+  const card=document.createElement('div');card.className="qcard";
+  card.innerHTML=`<div class="qgrid">
+    <div class="qtext">
+      <div class="qtag">${item.tag} <span class="pts">${item.pts}</span></div>
+      <div class="qstem">${stemHtml}</div>${condHtml}
+    </div>
+    <div class="qpick">
+      <div class="pl">더 정확한 반응지시어는?</div>
+      <div class="orig">원 발문 · <span class="ow">${item.orig}</span></div>
+      <select class="pick" aria-label="${item.tag} 지시어 선택"><option value="">지시어 고르기…</option>${opts}</select>
+      <button class="btn btn-check" disabled>확인</button>
+      <div class="reveal"><div class="reveal-in">
+        <div class="verdict"></div>
+        <div class="rec">추천 · <span class="rw">${item.rec}</span></div>
+        <div class="why">${item.why}</div>
+        <div class="alt"><b>토론</b> · ${item.alt}</div>
+      </div></div>
+    </div></div>`;
+  const sel=card.querySelector('.pick'),btn=card.querySelector('.btn-check'),verdict=card.querySelector('.verdict');
+  sel.addEventListener('change',()=>btn.disabled=!sel.value);
+  btn.addEventListener('click',()=>{
+    if(!sel.value)return;
+    const good=item.accept.includes(sel.value);
+    verdict.className="verdict "+(good?"hit":"think");
+    verdict.innerHTML=good?`✔ 잘 골랐어요 — ‘${sel.value}’`:`✎ ‘${sel.value}’도 근거가 있으면 논의 가능 — 아래 추천을 함께 보세요`;
+    if(!card.classList.contains('done')){doneCount++;updateProg();}
+    card.classList.add('done');
+    setTimeout(()=>card.querySelector('.ow').classList.add('strike'),60);
+    btn.textContent="다시 보기";
+  });
+  remodelList.appendChild(card);
+});
+function updateProg(){
+  document.getElementById('progText').textContent=`${doneCount} / ${REMODEL.length} 확인함`;
+  document.getElementById('progFill').style.width=(doneCount/REMODEL.length*100)+"%";
+}
+
+/* ---------- TAB 3 ---------- */
+const caseList=document.getElementById('caseList'),scoreLine=document.getElementById('scoreLine');
+let mode="browse",filter="all",quizTotal=0,quizHit=0;
+const itokOpts=POOL.map(p=>`<option value="${p}">${p}</option>`).join("");
+
+function renderSeg(seg){
+  // seg is a paragraph = array of (string | {v,full} | {p})
+  return seg.map(part=>{
+    if(typeof part==="string")return escapeHtml(part);
+    if(part.p)return `<span class="ptok">${part.p}</span>`;
+    // directive token
+    if(mode==="browse"){
+      return `<span class="dtok">${part.full}</span>`;
+    }else{
+      return `<select class="itok" data-ans="${part.v}" aria-label="지시어"><option value="">____</option>${itokOpts}</select>`;
+    }
+  }).join("");
+}
+function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function renderCase(){
+  caseList.innerHTML="";quizTotal=0;quizHit=0;
+  CASE.forEach(c=>{
+    if(filter!=="all" && c.lv!==filter)return;
+    const el=document.createElement('div');el.className="ccard";
+    const lvLabel=c.lv==="ms"?"중학교":"고등학교";
+    const stemHtml=c.stem.map((seg,i)=>`<div class="cstem"><span class="qn">${i+1}.</span>${renderSeg(seg)}</div>`).join("");
+    // label line: does toc directive appear among tokens?
+    const tokens=[];c.stem.forEach(seg=>seg.forEach(p=>{if(p&&p.v)tokens.push(p.v);}));
+    const uniq=[...new Set(tokens)];
+    const tocInField=FIELD.includes(c.toc);
+    const diverge=!uniq.includes(c.toc);
+    let labelHtml=`<div class="clabel">평가요소 라벨 · <b>${c.toc}</b>`;
+    if(tocInField)labelHtml+=` <span class="field">(공식 17종 밖 표현)</span>`;
+    if(diverge)labelHtml+=` &nbsp;·&nbsp; 발문에 실제 쓰인 지시어: ${uniq.join(" · ")} <span style="color:var(--mark)">— 라벨과 다름, 토론거리</span>`;
+    labelHtml+=`</div>`;
+    el.innerHTML=`<div class="chead"><span class="clevel ${c.lv}">${lvLabel}</span><span class="ctitle">${c.title}</span></div>
+      ${stemHtml}${labelHtml}` + (mode==="quiz"?`<button class="cbtn">채점</button>`:``);
+    if(mode==="quiz"){
+      const btn=el.querySelector('.cbtn');
+      btn.addEventListener('click',()=>{
+        if(btn.dataset.locked)return;btn.dataset.locked="1";
+        el.querySelectorAll('.itok').forEach(s=>{
+          quizTotal++;
+          const ok=s.value===s.dataset.ans;
+          if(ok)quizHit++;
+          s.classList.add(ok?"ok":"no");
+          if(!s.value||!ok){
+            s.value=s.dataset.ans;s.classList.remove("no");s.classList.add(ok?"ok":"no");
+          }
+          s.disabled=true;
+        });
+        btn.textContent="채점 완료";btn.disabled=true;
+        updateScore();
+      });
+    }
+    caseList.appendChild(el);
+  });
+  updateScore();
+}
+function updateScore(){
+  if(mode==="quiz"){
+    scoreLine.innerHTML=quizTotal?`맞힌 지시어 <b>${quizHit}</b> / ${quizTotal}`:`빈칸의 지시어를 고른 뒤 각 문항의 ‘채점’을 눌러 보세요.`;
+  }else{
+    scoreLine.innerHTML=`초록색 = 발문에 실제 쓰인 반응지시어. ‘평가요소 라벨’과 다른 경우를 눈여겨보세요.`;
+  }
+}
+document.getElementById('modeBrowse').addEventListener('click',()=>{
+  mode="browse";document.getElementById('modeBrowse').setAttribute('aria-pressed','true');
+  document.getElementById('modeQuiz').setAttribute('aria-pressed','false');renderCase();
+});
+document.getElementById('modeQuiz').addEventListener('click',()=>{
+  mode="quiz";document.getElementById('modeQuiz').setAttribute('aria-pressed','true');
+  document.getElementById('modeBrowse').setAttribute('aria-pressed','false');renderCase();
+});
+document.querySelectorAll('.fchip').forEach(ch=>{
+  ch.addEventListener('click',()=>{
+    document.querySelectorAll('.fchip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    ch.setAttribute('aria-pressed','true');filter=ch.dataset.filter;renderCase();
+  });
+});
+renderCase();
+</script>
+</body>
+</html>
